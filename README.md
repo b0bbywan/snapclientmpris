@@ -121,7 +121,9 @@ The package is not on the AUR and the author does not maintain one
 there. Feel free to submit it: put yourself as `# Maintainer:`, fill in
 the checksum with `updpkgsums` and generate `.SRCINFO`. CI builds and
 installs this PKGBUILD on Arch for every release, and `make sync-arch`
-keeps its `pkgver` current.
+keeps its `pkgver` current. Tagged releases attach the resulting
+`snapclientmpris-X.Y.Z-1-any.pkg.tar.zst` (`pacman -U` it once the AUR
+dependencies are installed).
 
 ### From PyPI
 
@@ -315,7 +317,8 @@ the tests and those build-deps.
   `check()`) in an `archlinux` container, `python-snapcast` built from
   the AUR, then installs the package and smoke-tests it.
 * **release** on `v*` tags: once every deb and arch build passes,
-  attaches the `.deb`, sdist and wheel to the GitHub release, flagging
+  attaches the `.deb`, the Arch package, sdist and wheel to the GitHub
+  release, flagging
   `-rc/-beta/-alpha` tags as prereleases.
 * **publish-to-testpypi** on `v*` tags: uploads sdist + wheel to
   TestPyPI via trusted publishing (all tags, prereleases included).
