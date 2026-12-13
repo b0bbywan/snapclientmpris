@@ -316,17 +316,17 @@ the tests and those build-deps.
 * **arch** on every PR and on `v*` tags: `make arch` (pytest in
   `check()`) in an `archlinux` container, `python-snapcast` built from
   the AUR, then installs the package and smoke-tests it.
-* **release** on `v*` tags: once every deb and arch build passes,
-  attaches the `.deb`, the Arch package, sdist and wheel to the GitHub
-  release, flagging
-  `-rc/-beta/-alpha` tags as prereleases.
+* **release** on `v*` tags, through
+  [odio-ci](https://github.com/b0bbywan/odio-ci)'s reusable workflow:
+  once every deb and arch build passes, attaches the `.deb`, the Arch
+  package, sdist and wheel to a draft GitHub release, publishes it,
+  flagging `-rc/-beta/-alpha` tags as prereleases, then dispatches to
+  [`b0bbywan/odio-apt-repo`](https://github.com/b0bbywan/odio-apt-repo)
+  so the new `.deb` is picked up by `apt.odio.love`.
 * **publish-to-testpypi** on `v*` tags: uploads sdist + wheel to
   TestPyPI via trusted publishing (all tags, prereleases included).
 * **publish-to-pypi** on final `v*` tags only: uploads to PyPI via
   trusted publishing; `-rc/-beta/-alpha` tags stop at TestPyPI.
-* **notify-apt-repo** on `v*` tags: dispatches to
-  [`b0bbywan/odio-apt-repo`](https://github.com/b0bbywan/odio-apt-repo)
-  so the new `.deb` is picked up by `apt.odio.love`.
 
 ## Used in
 
