@@ -56,6 +56,7 @@ lint: lint-ruff lint-mypy
 
 lint-ruff:
 	ruff check snapclientmpris/ tests/
+	ruff format --check snapclientmpris/ tests/
 
 lint-mypy:
 	mypy snapclientmpris/
