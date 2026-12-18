@@ -56,9 +56,7 @@ async def _reconnect_with_backoff(server: snapcast.control.Snapserver) -> None:
             await server.start()
         except OSError as e:
             if not warned:
-                logger.warning(
-                    "snapserver reconnect failed (%s); retrying with backoff", e
-                )
+                logger.warning("snapserver reconnect failed (%s); retrying with backoff", e)
                 warned = True
             continue
         logger.info("snapserver reconnected")
@@ -78,10 +76,7 @@ async def _connect_with_backoff(
         endpoint = await loop.run_in_executor(None, resolve)
         if endpoint is None:
             if not warned:
-                logger.warning(
-                    "snapserver not found (no configured host, Zeroconf empty); "
-                    "retrying with backoff"
-                )
+                logger.warning("snapserver not found (no configured host, Zeroconf empty); retrying with backoff")
                 warned = True
             continue
         host, control_port = endpoint
@@ -91,9 +86,7 @@ async def _connect_with_backoff(
             await server.start()
         except OSError as e:
             if not warned:
-                logger.warning(
-                    "snapserver connect failed (%s); retrying with backoff", e
-                )
+                logger.warning("snapserver connect failed (%s); retrying with backoff", e)
                 warned = True
             continue
         logger.info("connected to snapserver at %s:%d", host, control_port)
@@ -118,9 +111,7 @@ def local_mac_addresses() -> list[str]:
     return macs
 
 
-def identify_client(
-    server: snapcast.control.Snapserver, macs: list[str]
-) -> snapcast.control.Snapclient | None:
+def identify_client(server: snapcast.control.Snapserver, macs: list[str]) -> snapcast.control.Snapclient | None:
     """Locate this host's Snapclient in ``server.clients`` by MAC. The roster
     keeps one entry per interface the host ever registered with, so several
     can match: prefer a connected one."""
@@ -158,9 +149,7 @@ def playback_status(stream: snapcast.control.Snapstream | None) -> str:
     return snapserver_to_playback_status(stream.status)
 
 
-def stream_metadata(
-    host: str, stream: snapcast.control.Snapstream | None
-) -> dict | None:
+def stream_metadata(host: str, stream: snapcast.control.Snapstream | None) -> dict | None:
     """MPRIS Metadata dict for ``stream``, or ``None`` if no stream (caller
     keeps existing metadata, doesn't clear). Adds custom ``snapcast:stream``
     and ``snapcast:streamStatus`` keys (raw id + status the PlaybackStatus
@@ -245,9 +234,7 @@ class MprisBridge:
     need; pre-connection MPRIS calls are no-ops.
     """
 
-    def __init__(
-        self, loop: asyncio.AbstractEventLoop, macs: list[str]
-    ) -> None:
+    def __init__(self, loop: asyncio.AbstractEventLoop, macs: list[str]) -> None:
         self.loop = loop
         self.macs = macs
         self.conn: Connection | None = None
@@ -284,10 +271,12 @@ class MprisBridge:
             if self.conn is None or self.client is None:
                 return
             s = client_stream(self.conn.server, self.client)
-            logger.debug("refresh: client.volume=%s stream=%s status=%s",
-                         self.client.volume,
-                         s.identifier if s is not None else None,
-                         s.status if s is not None else None)
+            logger.debug(
+                "refresh: client.volume=%s stream=%s status=%s",
+                self.client.volume,
+                s.identifier if s is not None else None,
+                s.status if s is not None else None,
+            )
             md = stream_metadata(self.conn.host, s)
             if md is not None:
                 self.player.update_metadata(md)
@@ -320,12 +309,14 @@ class MprisBridge:
         # Affects every listener on the stream (intended multi-room semantic).
         if self.conn is None:
             return
-        self.schedule(control_stream(
-            self.conn.server,
-            client_stream(self.conn.server, self.client),
-            command,
-            params,
-        ))
+        self.schedule(
+            control_stream(
+                self.conn.server,
+                client_stream(self.conn.server, self.client),
+                command,
+                params,
+            )
+        )
 
     def on_volume_set(self, v: float) -> None:
         # MPRIS Volume is a float 0.0-1.0; snapserver expects 0-100 int.
@@ -395,14 +386,17 @@ class MprisBridge:
         self.sync_position(None)
         self.player.update_playback_status("Stopped")
         self.player.update_metadata({})
-        self.player.update_capabilities({
-            "CanPlay": False, "CanPause": False,
-            "CanGoNext": False, "CanGoPrevious": False, "CanSeek": False,
-        })
+        self.player.update_capabilities(
+            {
+                "CanPlay": False,
+                "CanPause": False,
+                "CanGoNext": False,
+                "CanGoPrevious": False,
+                "CanSeek": False,
+            }
+        )
         if self.reconnect_task is None or self.reconnect_task.done():
-            self.reconnect_task = self.schedule(
-                _reconnect_with_backoff(self.conn.server)
-            )
+            self.reconnect_task = self.schedule(_reconnect_with_backoff(self.conn.server))
 
     def on_connect(self) -> None:
         # Post-synchronize(): matching-id entities keep our callbacks, new
@@ -415,17 +409,14 @@ class MprisBridge:
         self.refresh()
 
     # --- lifecycle -----------------------------------------------------
-    async def connect(
-        self, resolve: Callable[[], tuple[str, int] | None]
-    ) -> None:
+    async def connect(self, resolve: Callable[[], tuple[str, int] | None]) -> None:
         """Connect (retrying with backoff), wire callbacks, seed MPRIS state."""
         server, host = await _connect_with_backoff(self.loop, resolve)
         self.conn = Connection(server, host)
 
         self.client = identify_client(server, self.macs)
         if self.client is None:
-            logger.info("local MAC %s not in snapserver roster yet; waiting "
-                        "for snapclient to register", self.macs)
+            logger.info("local MAC %s not in snapserver roster yet; waiting for snapclient to register", self.macs)
 
         server.set_on_update_callback(self.on_server_update)
         server.set_new_client_callback(self.on_new_client)

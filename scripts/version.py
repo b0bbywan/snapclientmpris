@@ -9,6 +9,7 @@ Usage:
 Parses __init__.py directly (no import), so the script works without the
 package's runtime dependencies installed.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -49,10 +50,7 @@ def normalize_tag(tag: str) -> str:
     """
     m = TAG_RE.match(tag)
     if not m:
-        sys.exit(
-            f"tag {tag!r} doesn't match the canonical form "
-            "vX.Y.Z or vX.Y.Z-{rc,beta,alpha}.N"
-        )
+        sys.exit(f"tag {tag!r} doesn't match the canonical form vX.Y.Z or vX.Y.Z-{{rc,beta,alpha}}.N")
     base, kind, n = m.group(1), m.group(2), m.group(3)
     if kind is None:
         return base

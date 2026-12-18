@@ -62,10 +62,15 @@ def test_update_metadata_emits(monkeypatch):
 def test_update_capabilities_emits_changed(monkeypatch):
     player = MediaPlayer2Player()
     calls = _spy_emit(player, monkeypatch)
-    player.update_capabilities({
-        "CanPlay": True, "CanPause": True,
-        "CanGoNext": True, "CanGoPrevious": False, "CanSeek": False,
-    })
+    player.update_capabilities(
+        {
+            "CanPlay": True,
+            "CanPause": True,
+            "CanGoNext": True,
+            "CanGoPrevious": False,
+            "CanSeek": False,
+        }
+    )
     # Only flags that flipped from the False default get emitted.
     assert calls == [{"CanPlay": True, "CanPause": True, "CanGoNext": True}]
 
@@ -98,9 +103,13 @@ def test_update_capabilities_unknown_key_ignored(monkeypatch):
 
 def test_update_capabilities_reflected_in_properties():
     player = MediaPlayer2Player()
-    player.update_capabilities({
-        "CanPlay": True, "CanPause": True, "CanGoNext": True,
-    })
+    player.update_capabilities(
+        {
+            "CanPlay": True,
+            "CanPause": True,
+            "CanGoNext": True,
+        }
+    )
     assert player.CanPlay is True
     assert player.CanPause is True
     assert player.CanGoNext is True
@@ -241,10 +250,12 @@ def _seekable_player(monkeypatch, can_seek: bool = True):
     )
     monkeypatch.setattr(player, "emit_properties_changed", lambda _changed: None)
     player.update_capabilities({"CanSeek": can_seek})
-    player.update_metadata({
-        "mpris:trackid": Variant("o", TRACK),
-        "mpris:length": Variant("x", 200_000_000),
-    })
+    player.update_metadata(
+        {
+            "mpris:trackid": Variant("o", TRACK),
+            "mpris:length": Variant("x", 200_000_000),
+        }
+    )
     return player, calls
 
 

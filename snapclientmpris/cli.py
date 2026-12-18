@@ -73,9 +73,7 @@ def read_config() -> dict[str, str]:
     return {}
 
 
-def _lookup_service(
-    zc: Zeroconf, service_type: str
-) -> tuple[str | None, int | None]:
+def _lookup_service(zc: Zeroconf, service_type: str) -> tuple[str | None, int | None]:
     """Resolve the "Snapcast" instance of a service type to (host, port)."""
     info = zc.get_service_info(service_type, f"Snapcast.{service_type}", timeout=3000)
     if info is None or info.port is None:
@@ -155,9 +153,7 @@ def parse_control_port(cfg: dict[str, str]) -> int:
         raise ConfigError(f"invalid control-port {raw_port!r}") from e
 
 
-def resolve_endpoint(
-    cfg: dict[str, str], default_control_port: int
-) -> tuple[str, int] | None:
+def resolve_endpoint(cfg: dict[str, str], default_control_port: int) -> tuple[str, int] | None:
     """Return ``(host, control_port)`` from config server or Zeroconf, or
     ``None`` if no host is found yet (transient, caller retries).
 
@@ -188,18 +184,18 @@ def resolve_dbus_bus(cfg: dict[str, str]) -> BusType:
         return BusType.SESSION
     if bus_choice == "system":
         return BusType.SYSTEM
-    raise ConfigError(
-        f"invalid dbus-bus {bus_choice!r} (expected 'session' or 'system')"
-    )
+    raise ConfigError(f"invalid dbus-bus {bus_choice!r} (expected 'session' or 'system')")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="snapclientmpris",
-        description=("MPRIS2 D-Bus bridge for a local Snapcast client. "
-                     "Talks to snapserver and exposes the local client's "
-                     "PlaybackStatus, Metadata and Volume over D-Bus. "
-                     "Snapclient itself runs as its own service."),
+        description=(
+            "MPRIS2 D-Bus bridge for a local Snapcast client. "
+            "Talks to snapserver and exposes the local client's "
+            "PlaybackStatus, Metadata and Volume over D-Bus. "
+            "Snapclient itself runs as its own service."
+        ),
     )
     parser.add_argument("-v", "--verbose", action="store_true", help="enable debug logging")
     parser.add_argument(
@@ -227,8 +223,10 @@ def main() -> None:
     except ConfigError as e:
         logger.critical("%s", e)
         sys.exit(1)
-    logger.info("%s D-Bus; snapserver resolved lazily (config host or Zeroconf)",
-                "session" if bus_type == BusType.SESSION else "system")
+    logger.info(
+        "%s D-Bus; snapserver resolved lazily (config host or Zeroconf)",
+        "session" if bus_type == BusType.SESSION else "system",
+    )
 
     # Resolved lazily in run()'s connect loop so a snapserver that isn't up
     # yet doesn't abort startup. resolve() -> (host, control_port) | None.
