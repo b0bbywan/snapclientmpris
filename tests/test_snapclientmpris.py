@@ -49,9 +49,7 @@ def test_stream_metadata_empty_metadata_still_has_snapcast_url():
 
 
 def test_stream_metadata_track_url_wins_over_snapcast_url():
-    stream = SimpleNamespace(
-        identifier="s1", metadata={"url": "https://t.example/song"}, status="playing"
-    )
+    stream = SimpleNamespace(identifier="s1", metadata={"url": "https://t.example/song"}, status="playing")
     md = stream_metadata("h", stream)
     assert md is not None
     assert md["xesam:url"].value == "https://t.example/song"
@@ -85,9 +83,7 @@ def test_playback_status_prefers_explicit_properties():
     # Sources with a metadata script report MPRIS state directly; we
     # take that over the snapserver-side stream.status because it
     # distinguishes "paused mid-track" from "no track loaded".
-    stream = SimpleNamespace(
-        properties={"playbackStatus": "paused"}, status="playing"
-    )
+    stream = SimpleNamespace(properties={"playbackStatus": "paused"}, status="playing")
     assert playback_status(stream) == "Paused"
 
 
@@ -128,11 +124,16 @@ def test_stream_capabilities_no_properties_all_false():
 
 
 def test_stream_capabilities_full():
-    stream = SimpleNamespace(properties={
-        "canPlay": True, "canPause": True,
-        "canGoNext": True, "canGoPrevious": True, "canSeek": False,
-        "canControl": True,
-    })
+    stream = SimpleNamespace(
+        properties={
+            "canPlay": True,
+            "canPause": True,
+            "canGoNext": True,
+            "canGoPrevious": True,
+            "canSeek": False,
+            "canControl": True,
+        }
+    )
     caps = stream_capabilities(stream)
     assert caps["CanPlay"] is True
     assert caps["CanPause"] is True

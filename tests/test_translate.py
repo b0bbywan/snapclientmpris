@@ -18,9 +18,7 @@ def test_translate_only_snapcast_url():
 
 
 def test_translate_title_artist_album():
-    md = translate_snapserver_metadata(
-        {"title": "Foo", "artist": "Bar", "album": "Baz"}
-    )
+    md = translate_snapserver_metadata({"title": "Foo", "artist": "Bar", "album": "Baz"})
     assert md["xesam:title"].value == "Foo"
     assert md["xesam:artist"].value == ["Bar"]
     assert md["xesam:artist"].signature == "as"

@@ -355,7 +355,6 @@ class MediaPlayer2Player(ServiceInterface):
         if clamped == self._volume:
             logger.debug("update_volume: no change (%.3f), skip emit", clamped)
             return
-        logger.debug("update_volume: %.3f -> %.3f, emitting PropertiesChanged",
-                     self._volume, clamped)
+        logger.debug("update_volume: %.3f -> %.3f, emitting PropertiesChanged", self._volume, clamped)
         self._volume = clamped
         self.emit_properties_changed({"Volume": clamped})

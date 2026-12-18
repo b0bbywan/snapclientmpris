@@ -114,9 +114,7 @@ def _patch_zeroconf(monkeypatch, info_by_type=None):
     anything missing -> None."""
     info_by_type = info_by_type or {}
     instance = MagicMock()
-    instance.get_service_info.side_effect = (
-        lambda type_, name, timeout: info_by_type.get(type_)
-    )
+    instance.get_service_info.side_effect = lambda type_, name, timeout: info_by_type.get(type_)
     cls = MagicMock(return_value=instance)
     monkeypatch.setattr(cli, "Zeroconf", cls)
     return instance
@@ -141,44 +139,57 @@ def test_discover_falls_back_to_audio_service(monkeypatch):
 
 
 def test_discover_prefers_ctrl_over_audio(monkeypatch):
-    _patch_zeroconf(monkeypatch, {
-        CTRL_TYPE: _make_info(port=1705, addresses=["10.0.0.1"]),
-        AUDIO_TYPE: _make_info(port=1704, addresses=["192.168.1.10"]),
-    })
+    _patch_zeroconf(
+        monkeypatch,
+        {
+            CTRL_TYPE: _make_info(port=1705, addresses=["10.0.0.1"]),
+            AUDIO_TYPE: _make_info(port=1704, addresses=["192.168.1.10"]),
+        },
+    )
     assert cli.discover_snapserver() == ("10.0.0.1", 1705)
 
 
 def test_discover_falls_through_ctrl_without_port(monkeypatch):
     # Malformed ctrl advertisement -> fall back to audio.
-    _patch_zeroconf(monkeypatch, {
-        CTRL_TYPE: _make_info(port=None),
-        AUDIO_TYPE: _make_info(port=1704),
-    })
+    _patch_zeroconf(
+        monkeypatch,
+        {
+            CTRL_TYPE: _make_info(port=None),
+            AUDIO_TYPE: _make_info(port=1704),
+        },
+    )
     assert cli.discover_snapserver() == ("192.168.1.10", None)
 
 
 def test_discover_falls_through_ctrl_without_real_address(monkeypatch):
-    _patch_zeroconf(monkeypatch, {
-        CTRL_TYPE: _make_info(port=1705, addresses=["0.0.0.0"]),
-        AUDIO_TYPE: _make_info(port=1704, addresses=["192.168.1.10"]),
-    })
+    _patch_zeroconf(
+        monkeypatch,
+        {
+            CTRL_TYPE: _make_info(port=1705, addresses=["0.0.0.0"]),
+            AUDIO_TYPE: _make_info(port=1704, addresses=["192.168.1.10"]),
+        },
+    )
     assert cli.discover_snapserver() == ("192.168.1.10", None)
 
 
 def test_discover_skips_unspecified_address(monkeypatch):
     # ctrl present but only 0.0.0.0, no audio fallback -> nothing usable.
-    _patch_zeroconf(monkeypatch, {
-        CTRL_TYPE: _make_info(port=1705, addresses=["0.0.0.0"]),
-    })
+    _patch_zeroconf(
+        monkeypatch,
+        {
+            CTRL_TYPE: _make_info(port=1705, addresses=["0.0.0.0"]),
+        },
+    )
     assert cli.discover_snapserver() is None
 
 
 def test_discover_returns_first_real_address(monkeypatch):
-    _patch_zeroconf(monkeypatch, {
-        CTRL_TYPE: _make_info(
-            port=1705, addresses=["0.0.0.0", "192.168.1.10", "10.0.0.5"]
-        ),
-    })
+    _patch_zeroconf(
+        monkeypatch,
+        {
+            CTRL_TYPE: _make_info(port=1705, addresses=["0.0.0.0", "192.168.1.10", "10.0.0.5"]),
+        },
+    )
     assert cli.discover_snapserver() == ("192.168.1.10", 1705)
 
 
@@ -289,18 +300,14 @@ def test_main_no_host_resolves_to_none(monkeypatch):
 
 def test_main_uses_discovered_control_port(monkeypatch):
     # snapserver >= 0.33: the discovered port wins over config.
-    fake_run = _setup_main(
-        monkeypatch, {"control-port": "9999"}, discovered=("h", 1705)
-    )
+    fake_run = _setup_main(monkeypatch, {"control-port": "9999"}, discovered=("h", 1705))
     cli.main()
     assert _resolved(fake_run)[1] == 1705
 
 
 def test_main_audio_fallback_uses_configured_control_port(monkeypatch):
     # snapserver < 0.33: discovery returns no port; config / default applies.
-    fake_run = _setup_main(
-        monkeypatch, {"control-port": "9999"}, discovered=("h", None)
-    )
+    fake_run = _setup_main(monkeypatch, {"control-port": "9999"}, discovered=("h", None))
     cli.main()
     assert _resolved(fake_run)[1] == 9999
 
